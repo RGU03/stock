@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mi Stock Analyzer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root{--bg:#0b0f14;--panel:#111820;--panel2:#151e28;--line:#25313d;--muted:#81909f;--text:#e7edf3;--green:#20b887;--red:#e05b68;--blue:#4b91e2;--yellow:#e4b458}
+    *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:13px 'DM Sans',sans-serif;overflow:hidden}
+    button,input{font:inherit;color:inherit}button{cursor:pointer;border:1px solid var(--line);background:#17212b;border-radius:6px;padding:7px 10px}button:hover{border-color:#607487;background:#1c2935}button.active{background:#203d59;border-color:#397eb7;color:#d9edff}
+    .app{height:100vh;display:flex;flex-direction:column}.topbar{height:58px;display:flex;align-items:center;gap:12px;padding:0 16px;border-bottom:1px solid var(--line);background:#0e141b;flex-shrink:0}
+    .brand{font:700 16px 'Space Grotesk';letter-spacing:-.5px;white-space:nowrap}.brand span{color:#56a4ee}.ticker-wrap{position:relative}.ticker{width:150px;background:#17212b;border:1px solid var(--line);border-radius:7px;padding:8px 10px;text-transform:uppercase;font-weight:700}
+    .intervals{display:flex;gap:4px;align-items:center}.intervals button{padding:7px 9px;background:transparent;border-color:transparent;color:#aab7c3}.intervals button.active{background:#1b3c58;border-color:#285c83;color:#e5f3ff}
+    .spacer{flex:1}.status{font-size:11px;color:var(--muted)}.layout{display:flex;min-height:0;flex:1}.tools{width:48px;flex-shrink:0;border-right:1px solid var(--line);background:#0e141b;display:flex;flex-direction:column;align-items:center;padding:10px 5px;gap:7px}
+    .tool{width:36px;height:36px;padding:0;display:grid;place-items:center;background:transparent;border-color:transparent;color:#a8b5c1;font-size:17px}.tool.active{background:#203d59;border-color:#397eb7;color:#fff}.tool-sep{width:25px;border-top:1px solid var(--line);margin:4px 0}
+    .center{flex:1;min-width:0;display:flex;flex-direction:column}.chart-toolbar{height:43px;display:flex;align-items:center;gap:8px;padding:0 12px;border-bottom:1px solid var(--line);background:#101720;flex-shrink:0}.symbol-name{font-weight:700;font-size:14px}.quote{color:var(--muted);font-size:12px}.change{font-weight:600}.up{color:var(--green)}.down{color:var(--red)}
+    .indicators{display:flex;align-items:center;gap:10px;margin-left:12px;flex-wrap:wrap}.check{display:flex;align-items:center;gap:4px;color:#aab7c3;font-size:11px;white-space:nowrap}.check input{accent-color:#58a3e8}
+    .charts{display:flex;flex-direction:column;flex:1;min-height:0;gap:1px;background:var(--line)}.main-chart{height:72%;min-height:180px;position:relative;background:var(--bg)}.macd-chart{height:28%;min-height:100px;position:relative;background:var(--bg)}.chart-host{height:100%;width:100%}.pane-label{position:absolute;top:8px;left:12px;color:#8998a7;font-size:11px;z-index:2;pointer-events:none}
+    .watch{width:245px;flex-shrink:0;border-left:1px solid var(--line);background:#0e141b;display:flex;flex-direction:column}.watch-head{padding:13px 12px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;font-weight:700}.watch-controls{padding:10px 10px 5px;display:flex;gap:6px}.watch-controls select{flex:1;min-width:0;background:#17212b;border:1px solid var(--line);border-radius:6px;padding:7px;color:var(--text)}
+    .watch-list{overflow:auto;flex:1}.watch-item{display:grid;grid-template-columns:1fr auto;gap:4px;padding:10px 12px;border-bottom:1px solid #1c2731;cursor:pointer}.watch-item:hover,.watch-item.selected{background:#172635}.watch-symbol{font-weight:700}.watch-name{font-size:10px;color:var(--muted);margin-top:3px}.watch-price{text-align:right;font-weight:600}.watch-change{text-align:right;font-size:10px;margin-top:3px}.add-row{padding:10px;display:flex;gap:6px;border-top:1px solid var(--line)}.add-row input{min-width:0;width:100%;background:#17212b;border:1px solid var(--line);border-radius:6px;padding:8px;text-transform:uppercase}
+    .footer{height:25px;display:flex;align-items:center;justify-content:space-between;padding:0 12px;border-top:1px solid var(--line);color:#728292;font-size:10px;background:#0e141b;flex-shrink:0}
+    .notice{position:absolute;z-index:5;top:12px;left:50%;transform:translateX(-50%);padding:8px 12px;background:#263849;border:1px solid #45627c;border-radius:7px;color:#e7f2fc;display:none;box-shadow:0 5px 25px #0008}
+    .modal{position:fixed;inset:0;background:#0009;display:none;align-items:center;justify-content:center;z-index:20}.modal.open{display:flex}.modal-box{width:min(420px,90vw);background:#151e28;border:1px solid var(--line);border-radius:12px;padding:18px}.modal-box h3{margin:0 0 12px;font:600 16px 'Space Grotesk'}.modal-box input{width:100%;padding:10px;background:#0d141b;border:1px solid var(--line);border-radius:7px;margin:6px 0 12px}.modal-actions{display:flex;justify-content:flex-end;gap:8px}
+    @media(max-width:850px){.watch{width:190px}.indicators{gap:5px;margin-left:2px}.status{display:none}.brand{font-size:13px}}
+    @media(max-width:650px){body{overflow:auto}.app{min-height:100vh;height:100dvh}.watch{display:none}.topbar{gap:6px;padding:0 8px}.brand{font-size:12px}.ticker{width:95px}.intervals{gap:0}.intervals button{padding:7px 5px;font-size:10px}.tools{width:40px}.chart-toolbar{overflow-x:auto}.indicators{display:none}}
+  </style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand">MY <span>STOCK</span> ANALYZER</div>
+    <div class="ticker-wrap"><input id="ticker" class="ticker" value="SAN.MC" aria-label="Símbolo bursátil"></div>
+    <button id="loadSymbol" title="Cargar valor">↵</button>
+    <div class="intervals" id="intervals">
+      <button data-interval="1m">1m</button><button data-interval="30m">30m</button><button data-interval="1h">1h</button><button data-interval="4h">4h</button><button data-interval="1d" class="active">1D</button><button data-interval="1wk">1S</button><button data-interval="1mo">1M</button>
+    </div>
+    <div class="spacer"></div><div class="status" id="connection">Preparando gráfico…</div>
+  </header>
+  <div class="layout">
+    <aside class="tools" aria-label="Herramientas de dibujo">
+      <button class="tool active" data-tool="cursor" title="Cursor">↖</button>
+      <button class="tool" data-tool="trend" title="Línea de tendencia">╱</button>
+      <button class="tool" data-tool="channel" title="Canal paralelo">▱</button>
+      <button class="tool" data-tool="fib" title="Retrocesos Fibonacci">⌁</button>
+      <button class="tool" data-tool="measure" title="Medir variación">↕</button>
+      <div class="tool-sep"></div>
+      <button class="tool" id="undoDrawing" title="Deshacer último dibujo">↶</button>
+      <button class="tool" id="clearDrawings" title="Borrar dibujos">⌫</button>
+    </aside>
+    <main class="center">
+      <div class="chart-toolbar">
+        <span class="symbol-name" id="symbolName">SAN.MC</span>
+        <span class="quote" id="quoteText">Cargando cotización…</span>
+        <div class="indicators">
+          <label class="check"><input type="checkbox" data-ma="20" checked> MA 20</label>
+          <label class="check"><input type="checkbox" data-ma="50" checked> MA 50</label>
+          <label class="check"><input type="checkbox" data-ma="100"> MA 100</label>
+          <label class="check"><input type="checkbox" data-ma="200"> MA 200</label>
+        </div>
+        <div class="spacer"></div><button id="resetZoom" title="Restablecer zoom">⤢</button>
+      </div>
+      <section class="charts">
+        <div class="main-chart"><div class="pane-label" id="priceLabel">Precio · Velas</div><div id="priceChart" class="chart-host"></div><div class="notice" id="notice"></div></div>
+        <div class="macd-chart"><div class="pane-label">MACD (12, 26, 9)</div><div id="macdChart" class="chart-host"></div></div>
+      </section>
+    </main>
+    <aside class="watch">
+      <div class="watch-head"><span>Listas de seguimiento</span><button id="newList" title="Crear lista">＋</button></div>
+      <div class="watch-controls"><select id="listSelect" aria-label="Lista de favoritos"></select><button id="renameList" title="Renombrar lista">✎</button></div>
+      <div class="watch-list" id="watchList"></div>
+      <div class="add-row"><input id="addTicker" placeholder="Añadir símbolo (ej. AAPL)"><button id="addToList">＋</button></div>
+    </aside>
+  </div>
+  <footer class="footer"><span id="footerLeft">Datos de mercado · Yahoo Finance</span><span>Uso personal · Datos potencialmente retrasados</span></footer>
+</div>
+<div class="modal" id="modal"><div class="modal-box"><h3 id="modalTitle">Nueva lista</h3><input id="modalInput" placeholder="Nombre de la lista"><div class="modal-actions"><button id="modalCancel">Cancelar</button><button id="modalSave" class="active">Guardar</button></div></div></div>
+<script src="https://unpkg.com/lightweight-charts@5.0.8/dist/lightweight-charts.standalone.production.js"></script>
+<script>
+(() => {
+  const $ = s => document.querySelector(s);
+  const state = {symbol:'SAN.MC', interval:'1d', bars:[], tool:'cursor', drawings:[], pending:null, ma:{20:true,50:true,100:false,200:false}, lists:{'Favoritos':['SAN.MC','IBE.MC','AAPL','6758.T']}, activeList:'Favoritos', modalAction:'new'};
+  const colors = {green:'#20b887',red:'#e05b68',blue:'#4b91e2',yellow:'#e4b458'};
+  const priceChart = LightweightCharts.createChart($('#priceChart'), {
+    layout:{background:{color:'#0b0f14'},textColor:'#91a0ae',fontFamily:'DM Sans',fontSize:11},
+    grid:{vertLines:{color:'#17212b'},horzLines:{color:'#17212b'}},
+    rightPriceScale:{borderColor:'#25313d'},timeScale:{borderColor:'#25313d',timeVisible:true,secondsVisible:false},
+    crosshair:{mode:LightweightCharts.CrosshairMode.Normal},
+    handleScroll:{mouseWheel:true,pressedMouseMove:true},handleScale:{mouseWheel:true,pinch:true}
+  });
+  const candle = priceChart.addSeries(LightweightCharts.CandlestickSeries,{upColor:colors.green,downColor:colors.red,borderUpColor:colors.green,borderDownColor:colors.red,wickUpColor:colors.green,wickDownColor:colors.red});
+  const volume = priceChart.addSeries(LightweightCharts.HistogramSeries,{priceFormat:{type:'volume'},priceScaleId:'volume',lastValueVisible:false,priceLineVisible:false});
+  priceChart.priceScale('volume').applyOptions({scaleMargins:{top:.82,bottom:0},visible:false});
+  const maSeries = {};
+  [[20,'#e4b458'],[50,'#4b91e2'],[100,'#b17ce5'],[200,'#e58b65']].forEach(([p,c])=>maSeries[p]=priceChart.addSeries(LightweightCharts.LineSeries,{color:c,lineWidth:1.5,priceLineVisible:false,lastValueVisible:false,crosshairMarkerVisible:false}));
+  const macdChart = LightweightCharts.createChart($('#macdChart'),{
+    layout:{background:{color:'#0b0f14'},textColor:'#91a0ae',fontFamily:'DM Sans',fontSize:10},
+    grid:{vertLines:{color:'#17212b'},horzLines:{color:'#17212b'}},
+    rightPriceScale:{borderColor:'#25313d'},timeScale:{borderColor:'#25313d',timeVisible:true,visible:true},
+    crosshair:{mode:LightweightCharts.CrosshairMode.Normal},handleScroll:{mouseWheel:true,pressedMouseMove:true},handleScale:{mouseWheel:true,pinch:true}
+  });
+  const macdLine=macdChart.addSeries(LightweightCharts.LineSeries,{color:'#4b91e2',lineWidth:1.5,priceLineVisible:false,lastValueVisible:false});
+  const signalLine=macdChart.addSeries(LightweightCharts.LineSeries,{color:'#e4b458',lineWidth:1.5,priceLineVisible:false,lastValueVisible:false});
+  const histogram=macdChart.addSeries(LightweightCharts.HistogramSeries,{priceLineVisible:false,lastValueVisible:false});
+  let syncing=false;
+  priceChart.timeScale().subscribeVisibleLogicalRangeChange(r=>{if(!syncing&&r){syncing=true;macdChart.timeScale().setVisibleLogicalRange(r);syncing=false;}});
+  macdChart.timeScale().subscribeVisibleLogicalRangeChange(r=>{if(!syncing&&r){syncing=true;priceChart.timeScale().setVisibleLogicalRange(r);syncing=false;}});
+  const resize = new ResizeObserver(()=>{priceChart.applyOptions({width:$('#priceChart').clientWidth,height:$('#priceChart').clientHeight});macdChart.applyOptions({width:$('#macdChart').clientWidth,height:$('#macdChart').clientHeight});drawOverlay();});
+  resize.observe($('#priceChart'));resize.observe($('#macdChart'));
+  function ema(values,period){const k=2/(period+1),out=[];let prev;values.forEach((v,i)=>{prev=i===0?v:v*k+prev*(1-k);out.push(prev)});return out}
+  function sma(values,period){return values.map((_,i)=>i<period-1?null:values.slice(i-period+1,i+1).reduce((a,b)=>a+b,0)/period)}
+  function calcIndicators(bars){
+    const closes=bars.map(b=>b.close);
+    [20,50,100,200].forEach(p=>{const arr=sma(closes,p);maSeries[p].setData(bars.flatMap((b,i)=>arr[i]==null?[]:[{time:b.time,value:arr[i]}]));maSeries[p].applyOptions({visible:state.ma[p]});});
+    const fast=ema(closes,12),slow=ema(closes,26),m=fast.map((v,i)=>v-slow[i]),sig=ema(m,9);
+    macdLine.setData(bars.map((b,i)=>({time:b.time,value:m[i]})));
+    signalLine.setData(bars.map((b,i)=>({time:b.time,value:sig[i]})));
+    histogram.setData(bars.map((b,i)=>({time:b.time,value:m[i]-sig[i],color:m[i]>=sig[i]?'#20b887':'#e05b68'})));
+  }
+  function aggregate4h(bars){
+    const out=[]; for(let i=0;i<bars.length;i+=4){const a=bars.slice(i,i+4);if(!a.length)continue;out.push({time:a[0].time,open:a[0].open,high:Math.max(...a.map(x=>x.high)),low:Math.min(...a.map(x=>x.low)),close:a[a.length-1].close,volume:a.reduce((s,x)=>s+(x.volume||0),0)});}return out;
+  }
+  async function load(){
+    state.symbol=$('#ticker').value.trim().toUpperCase()||'SAN.MC';$('#ticker').value=state.symbol;$('#symbolName').textContent=state.symbol;$('#priceLabel').textContent=state.symbol+' · Velas';
+    $('#connection').textContent='Consultando datos…';$('#quoteText').textContent='Cargando…';
+    const map={ '1m':['1m','5d'],'30m':['30m','1mo'],'1h':['60m','6mo'],'4h':['60m','1y'],'1d':['1d','5y'],'1wk':['1wk','10y'],'1mo':['1mo','max']};
+    const [interval,range]=map[state.interval];
+    try{
+      const res=await fetch(`/api/history?symbol=${encodeURIComponent(state.symbol)}&interval=${interval}&range=${range}`);
+      const data=await res.json();if(!res.ok)throw new Error(data.error||'No se han podido obtener los datos');
+      let bars=(data.bars||[]).filter(b=>Number.isFinite(b.close)&&Number.isFinite(b.open));
+      if(state.interval==='4h')bars=aggregate4h(bars);
+      if(!bars.length)throw new Error('No hay datos para este símbolo o intervalo.');
+      state.bars=bars;candle.setData(bars);
+      volume.setData(bars.map(b=>({time:b.time,value:b.volume||0,color:b.close>=b.open?'#20b88755':'#e05b6855'})));
+      calcIndicators(bars);priceChart.timeScale().fitContent();macdChart.timeScale().fitContent();
+      const last=bars[bars.length-1],prev=bars[bars.length-2]||last,delta=last.close-prev.close,pct=prev.close?delta/prev.close*100:0;
+      $('#quoteText').innerHTML=`${last.close.toFixed(2)} <span class="${delta>=0?'up':'down'}">${delta>=0?'+':''}${delta.toFixed(2)} (${pct.toFixed(2)}%)</span>`;
+      $('#connection').textContent=`${bars.length} velas · Datos recibidos`;
+      $('#footerLeft').textContent=`Fuente: Yahoo Finance · Última vela: ${new Date(typeof last.time==='number'?last.time*1000:last.time).toLocaleString('es-ES')}`;
+      renderWatchlist();drawOverlay();
+    }catch(e){$('#connection').textContent='Error de datos';$('#quoteText').textContent=e.message;showNotice(e.message);}
+  }
+  function showNotice(msg){const n=$('#notice');n.textContent=msg;n.style.display='block';setTimeout(()=>n.style.display='none',4500)}
+  $('#loadSymbol').onclick=load;$('#ticker').addEventListener('keydown',e=>{if(e.key==='Enter')load()});
+  $('#intervals').addEventListener('click',e=>{const b=e.target.closest('button[data-interval]');if(!b)return;state.interval=b.dataset.interval;$('#intervals .active').classList.remove('active');b.classList.add('active');load()});
+  document.querySelectorAll('[data-ma]').forEach(el=>el.addEventListener('change',()=>{state.ma[el.dataset.ma]=el.checked;maSeries[el.dataset.ma].applyOptions({visible:el.checked})}));
+  $('#resetZoom').onclick=()=>{priceChart.timeScale().fitContent();macdChart.timeScale().fitContent()};
+  document.querySelectorAll('[data-tool]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-tool]').forEach(x=>x.classList.remove('active'));b.classList.add('active');state.tool=b.dataset.tool;showNotice(({cursor:'Cursor seleccionado',trend:'Línea de tendencia: marca dos puntos',channel:'Canal: marca dos puntos y la anchura',fib:'Fibonacci: marca máximo y mínimo',measure:'Medición: marca dos puntos'})[state.tool]);});
+  // Drawing overlay: drawings are stored in chart time/price coordinates.
+  const canvas=document.createElement('canvas');canvas.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3';$('#priceChart').parentElement.appendChild(canvas);
+  function pointFor(d){return {x:priceChart.timeScale().timeToCoordinate(d.time),y:candle.priceToCoordinate(d.price)}}
+  function drawOverlay(){
+    const box=$('#priceChart').getBoundingClientRect(),dpr=window.devicePixelRatio||1;canvas.width=box.width*dpr;canvas.height=box.height*dpr;const ctx=canvas.getContext('2d');ctx.scale(dpr,dpr);ctx.clearRect(0,0,box.width,box.height);
+    state.drawings.forEach(d=>{const a=pointFor(d.a),b=pointFor(d.b);if(a.x==null||b.x==null||a.y==null||b.y==null)return;ctx.lineWidth=1.5;ctx.strokeStyle=d.type==='fib'?'#e4b458':d.type==='measure'?'#20b887':'#58a7ef';ctx.setLineDash(d.type==='channel'?[5,4]:[]);ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();ctx.setLineDash([]);
+      if(d.type==='channel'){const off=d.offset||25;ctx.beginPath();ctx.moveTo(a.x,a.y+off);ctx.lineTo(b.x,b.y+off);ctx.stroke();}
+      if(d.type==='fib'){[0,.236,.382,.5,.618,.786,1].forEach((f)=>{const y=a.y+(b.y-a.y)*f;ctx.globalAlpha=.7;ctx.beginPath();ctx.moveTo(Math.min(a.x,b.x),y);ctx.lineTo(Math.max(a.x,b.x)+80,y);ctx.stroke();ctx.fillStyle='#e4b458';ctx.fillText((f*100).toFixed(1)+'%',Math.max(a.x,b.x)+5,y-3);ctx.globalAlpha=1;});}
+      if(d.type==='measure'){const pct=(d.b.price/d.a.price-1)*100;ctx.fillStyle='#20b887';ctx.fillText(`${pct>=0?'+':''}${pct.toFixed(2)}%`,(a.x+b.x)/2,(a.y+b.y)/2-8);}
+    });
+  }
+  let drawingStart=null;
+  $('#priceChart').addEventListener('click',e=>{
+    if(state.tool==='cursor'||!state.bars.length)return;
+    const rect=$('#priceChart').getBoundingClientRect(),x=e.clientX-rect.left,y=e.clientY-rect.top;
+    const time=priceChart.timeScale().coordinateToTime(x),price=candle.coordinateToPrice(y);if(time==null||price==null)return;
+    const p={time,price};
+    if(!drawingStart){drawingStart=p;showNotice('Ahora marca el segundo punto');return;}
+    state.drawings.push({type:state.tool,a:drawingStart,b:p,offset:25});drawingStart=null;drawOverlay();
+  });
+  priceChart.timeScale().subscribeVisibleTimeRangeChange(drawOverlay);priceChart.subscribeCrosshairMove(()=>{});
+  $('#undoDrawing').onclick=()=>{state.drawings.pop();drawOverlay()};$('#clearDrawings').onclick=()=>{state.drawings=[];drawingStart=null;drawOverlay()};
+  // Watchlists are local to this browser.
+  function persist(){try{localStorage.setItem('msa-lists',JSON.stringify(state.lists));localStorage.setItem('msa-active',state.activeList)}catch{}}
+  try{const saved=JSON.parse(localStorage.getItem('msa-lists')||'null');if(saved&&typeof saved==='object')state.lists=saved;state.activeList=localStorage.getItem('msa-active')||Object.keys(state.lists)[0]||'Favoritos'}catch{}
+  function renderWatchlist(){
+    const names=Object.keys(state.lists);if(!names.length){state.lists['Favoritos']=[];state.activeList='Favoritos'}
+    if(!state.lists[state.activeList])state.activeList=Object.keys(state.lists)[0];
+    $('#listSelect').innerHTML=Object.keys(state.lists).map(n=>`<option ${n===state.activeList?'selected':''}>${escapeHtml(n)}</option>`).join('');
+    $('#watchList').innerHTML=(state.lists[state.activeList]||[]).map(s=>`<div class="watch-item ${s===state.symbol?'selected':''}" data-symbol="${escapeHtml(s)}"><div><div class="watch-symbol">${escapeHtml(s)}</div><div class="watch-name">Seleccionar valor</div></div><div class="watch-price">—<div class="watch-change">Cargar</div></div></div>`).join('')||'<div style="padding:18px;color:#81909f">Esta lista está vacía.</div>';
+    document.querySelectorAll('.watch-item').forEach(el=>el.onclick=()=>{$('#ticker').value=el.dataset.symbol;load()});
+  }
+  function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+  $('#listSelect').onchange=e=>{state.activeList=e.target.value;persist();renderWatchlist()};
+  $('#addToList').onclick=()=>{const s=$('#addTicker').value.trim().toUpperCase();if(!s)return;const list=state.lists[state.activeList];if(!list.includes(s))list.push(s);$('#addTicker').value='';persist();renderWatchlist()};
+  $('#addTicker').addEventListener('keydown',e=>{if(e.key==='Enter')$('#addToList').click()});
+  const modal=$('#modal');function openModal(action){state.modalAction=action;$('#modalTitle').textContent=action==='new'?'Crear nueva lista':'Renombrar lista';$('#modalInput').value=action==='rename'?state.activeList:'';modal.classList.add('open');$('#modalInput').focus()}
+  $('#newList').onclick=()=>openModal('new');$('#renameList').onclick=()=>openModal('rename');$('#modalCancel').onclick=()=>modal.classList.remove('open');
+  $('#modalSave').onclick=()=>{const name=$('#modalInput').value.trim();if(!name)return;if(state.modalAction==='new'){if(state.lists[name]){showNotice('Ya existe una lista con ese nombre');return}state.lists[name]=[];state.activeList=name}else{const old=state.activeList;if(name!==old&&state.lists[name]){showNotice('Ya existe una lista con ese nombre');return}state.lists[name]=state.lists[old];delete state.lists[old];state.activeList=name}persist();renderWatchlist();modal.classList.remove('open')};
+  renderWatchlist();load();
+})();
+</script>
+</body>
+</html>
